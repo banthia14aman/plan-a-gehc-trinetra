@@ -119,3 +119,5 @@ button.primary { background: var(--ge-purple); color: #fff; border-color: var(--
 .approve { display: flex; gap: 10px; align-items: center; font-size: 11.5px; color: var(--ink-2); }
 .approve .done { background: #e3f5ea; color: var(--green); border: 1px solid #bfe7cf; border-radius: 8px; padding: 6px 14px; font-weight: 700; }
 .disclaimer { text-align: center; font-size: 10.5px; color: var(--mute); }
+
+.map-legend .ln.solid { border-top-style: solid; }

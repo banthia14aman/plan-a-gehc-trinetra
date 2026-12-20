@@ -8,10 +8,10 @@ export type NodeStatus = 'ok' | 'stressed' | 'critical';
 export type EdgeStatus = 'open' | 'risk' | 'closed';
 export type GateId = 'cn_export_ree' | 'us_tariff' | 'eu_ipi' | 'cn_procurement' | 'us_sec232_dev' | 'us_sec232_pharma';
 
-export interface MedNode { id: string; type: NodeType; name: string; lat: number; lon: number; sbu?: string; note?: string; }
+export interface MedNode { id: string; type: NodeType; name: string; lat: number; lon: number; sbu?: string; note?: string; lp?: 'l' | 'r' | 't' | 'b'; }
 export interface MedEdge {
   id: string; from: string; to: string; via: string[]; item: string; share?: number; // share of the item's input supply
-  gates: GateId[]; mode: 'sea' | 'air';
+  gates: GateId[]; mode: 'sea' | 'air' | 'road';
 }
 export interface RuleEvent {
   id: string; t: string; source: string; headline: string; prov: Prov;
@@ -20,32 +20,32 @@ export interface RuleEvent {
 
 export const NODES: MedNode[] = [
   // tier-2 inputs
-  { id: 'sup:gd-a', type: 'supplier', name: 'Gd oxide refiner A (CN)', lat: 40.65, lon: 109.84, note: 'rare-earth separation' },
-  { id: 'sup:gd-b', type: 'supplier', name: 'Gd oxide refiner B (CN)', lat: 25.83, lon: 114.93, note: 'rare-earth separation' },
-  { id: 'sup:gd-c', type: 'supplier', name: 'Gd source C (non-CN)', lat: 59.4, lon: 27.76, note: 'qualified alternate' },
-  { id: 'sup:he-qa', type: 'supplier', name: 'Helium (Qatar)', lat: 25.9, lon: 51.55, note: 'MR magnet cooling' },
-  { id: 'sup:he-us', type: 'supplier', name: 'Helium (US)', lat: 38.5, lon: -98.0, note: 'MR magnet cooling' },
-  { id: 'sup:mo99', type: 'supplier', name: 'Mo-99 reactor (NL)', lat: 52.78, lon: 4.67, note: 'nuclear imaging isotope' },
-  { id: 'sup:chips', type: 'supplier', name: 'Semiconductors (TW)', lat: 24.8, lon: 120.97, note: 'boards, detectors' },
-  { id: 'sup:det', type: 'supplier', name: 'Detector parts (JP)', lat: 35.67, lon: 139.39, note: 'CT detectors' },
+  { id: 'sup:gd-a', lp: 'l', type: 'supplier', name: 'Gd oxide refiner A (CN)', lat: 40.65, lon: 109.84, note: 'rare-earth separation' },
+  { id: 'sup:gd-b', lp: 'l', type: 'supplier', name: 'Gd oxide refiner B (CN)', lat: 25.83, lon: 114.93, note: 'rare-earth separation' },
+  { id: 'sup:gd-c', lp: 'r', type: 'supplier', name: 'Gd source C (non-CN)', lat: 59.4, lon: 27.76, note: 'qualified alternate' },
+  { id: 'sup:he-qa', lp: 'l', type: 'supplier', name: 'Helium (Qatar)', lat: 25.9, lon: 51.55, note: 'MR magnet cooling' },
+  { id: 'sup:he-us', lp: 'b', type: 'supplier', name: 'Helium (US)', lat: 38.5, lon: -98.0, note: 'MR magnet cooling' },
+  { id: 'sup:mo99', lp: 'r', type: 'supplier', name: 'Mo-99 reactor (NL)', lat: 52.78, lon: 4.67, note: 'nuclear imaging isotope' },
+  { id: 'sup:chips', lp: 'r', type: 'supplier', name: 'Semiconductors (TW)', lat: 24.8, lon: 120.97, note: 'boards, detectors' },
+  { id: 'sup:det', lp: 't', type: 'supplier', name: 'Detector parts (JP)', lat: 35.67, lon: 139.39, note: 'CT detectors' },
   // GE HealthCare-style plants (illustrative)
-  { id: 'plt:api', type: 'plant', name: 'Contrast API plant (NO)', lat: 58.03, lon: 7.15, sbu: 'PDx' },
-  { id: 'plt:fill-eu', type: 'plant', name: 'Contrast fill-finish (IE)', lat: 51.9, lon: -8.47, sbu: 'PDx' },
-  { id: 'plt:fill-cn', type: 'plant', name: 'Contrast fill-finish (CN)', lat: 31.23, lon: 121.47, sbu: 'PDx' },
-  { id: 'plt:mr', type: 'plant', name: 'MR magnets (US)', lat: 34.2, lon: -79.76, sbu: 'AIS' },
-  { id: 'plt:ct', type: 'plant', name: 'CT systems (US)', lat: 43.01, lon: -88.23, sbu: 'AIS' },
-  { id: 'plt:fr', type: 'plant', name: 'Mammography / IGS (FR)', lat: 48.77, lon: 2.12, sbu: 'AIS' },
-  { id: 'plt:cn', type: 'plant', name: 'Imaging systems (CN)', lat: 39.9, lon: 116.4, sbu: 'AIS' },
-  { id: 'plt:in', type: 'plant', name: 'Imaging & ultrasound (IN)', lat: 12.97, lon: 77.59, sbu: 'AIS/PCS' },
+  { id: 'plt:api', lp: 'r', type: 'plant', name: 'Contrast API plant (NO)', lat: 58.03, lon: 7.15, sbu: 'PDx' },
+  { id: 'plt:fill-eu', lp: 'l', type: 'plant', name: 'Contrast fill-finish (IE)', lat: 51.9, lon: -8.47, sbu: 'PDx' },
+  { id: 'plt:fill-cn', lp: 'r', type: 'plant', name: 'Contrast fill-finish (CN)', lat: 31.23, lon: 121.47, sbu: 'PDx' },
+  { id: 'plt:mr', lp: 'r', type: 'plant', name: 'MR magnets (US)', lat: 34.2, lon: -79.76, sbu: 'AIS' },
+  { id: 'plt:ct', lp: 'r', type: 'plant', name: 'CT systems (US)', lat: 43.01, lon: -88.23, sbu: 'AIS' },
+  { id: 'plt:fr', lp: 'b', type: 'plant', name: 'Mammography / IGS (FR)', lat: 48.77, lon: 2.12, sbu: 'AIS' },
+  { id: 'plt:cn', lp: 't', type: 'plant', name: 'Imaging systems (CN)', lat: 39.9, lon: 116.4, sbu: 'AIS' },
+  { id: 'plt:in', lp: 'l', type: 'plant', name: 'Imaging & ultrasound (IN)', lat: 12.97, lon: 77.59, sbu: 'AIS/PCS' },
   // demand regions
-  { id: 'reg:amer', type: 'region', name: 'Global Mkts · Americas', lat: 40.0, lon: -100.0 },
-  { id: 'reg:emea', type: 'region', name: 'Global Mkts · EMEA', lat: 47.0, lon: 15.0 },
-  { id: 'reg:apac', type: 'region', name: 'Global Mkts · APAC & India', lat: 20.0, lon: 80.0 },
-  { id: 'reg:cn', type: 'region', name: 'China region', lat: 33.0, lon: 108.0 },
+  { id: 'reg:amer', lp: 't', type: 'region', name: 'Global Mkts · Americas', lat: 46.0, lon: -108.0 },
+  { id: 'reg:emea', lp: 'r', type: 'region', name: 'Global Mkts · EMEA', lat: 47.0, lon: 15.0 },
+  { id: 'reg:apac', lp: 'b', type: 'region', name: 'Global Mkts · APAC & India', lat: 20.0, lon: 80.0 },
+  { id: 'reg:cn', lp: 'l', type: 'region', name: 'China region', lat: 33.0, lon: 108.0 },
   // physical chokepoints (for routing)
   { id: 'cp:malacca', type: 'chokepoint', name: 'Malacca', lat: 2.5, lon: 101.3 },
   { id: 'cp:suez', type: 'chokepoint', name: 'Suez', lat: 30.0, lon: 32.5 },
-  { id: 'cp:hormuz', type: 'chokepoint', name: 'Hormuz', lat: 26.6, lon: 56.3 },
+  { id: 'cp:hormuz', lp: 'r', type: 'chokepoint', name: 'Hormuz', lat: 26.6, lon: 56.3 },
 ];
 
 export const EDGES: MedEdge[] = [
@@ -56,19 +56,19 @@ export const EDGES: MedEdge[] = [
   { id: 'e:api-cn', from: 'plt:api', to: 'plt:fill-cn', via: ['cp:suez', 'cp:malacca'], item: 'api', gates: [], mode: 'sea' },
   { id: 'e:ie-emea', from: 'plt:fill-eu', to: 'reg:emea', via: [], item: 'contrast', gates: [], mode: 'sea' },
   { id: 'e:ie-amer', from: 'plt:fill-eu', to: 'reg:amer', via: [], item: 'contrast', gates: ['us_tariff', 'us_sec232_pharma'], mode: 'air' },
-  { id: 'e:cn-cn', from: 'plt:fill-cn', to: 'reg:cn', via: [], item: 'contrast', gates: [], mode: 'sea' },
+  { id: 'e:cn-cn', from: 'plt:fill-cn', to: 'reg:cn', via: [], item: 'contrast', gates: [], mode: 'road' },
   { id: 'e:he-qa', from: 'sup:he-qa', to: 'plt:mr', via: ['cp:hormuz', 'cp:suez'], item: 'helium', share: 0.4, gates: ['us_tariff'], mode: 'sea' },
   { id: 'e:he-us', from: 'sup:he-us', to: 'plt:mr', via: [], item: 'helium', share: 0.6, gates: [], mode: 'sea' },
   { id: 'e:mo99', from: 'sup:mo99', to: 'reg:emea', via: [], item: 'isotope', gates: [], mode: 'air' },
   { id: 'e:chips-ct', from: 'sup:chips', to: 'plt:ct', via: [], item: 'chips', gates: ['us_tariff', 'us_sec232_dev'], mode: 'air' },
   { id: 'e:chips-in', from: 'sup:chips', to: 'plt:in', via: ['cp:malacca'], item: 'chips', gates: [], mode: 'sea' },
   { id: 'e:det-ct', from: 'sup:det', to: 'plt:ct', via: [], item: 'detectors', gates: ['us_tariff', 'us_sec232_dev'], mode: 'air' },
-  { id: 'e:mr-amer', from: 'plt:mr', to: 'reg:amer', via: [], item: 'mr', gates: [], mode: 'sea' },
-  { id: 'e:ct-amer', from: 'plt:ct', to: 'reg:amer', via: [], item: 'ct', gates: [], mode: 'sea' },
+  { id: 'e:mr-amer', from: 'plt:mr', to: 'reg:amer', via: [], item: 'mr', gates: [], mode: 'road' },
+  { id: 'e:ct-amer', from: 'plt:ct', to: 'reg:amer', via: [], item: 'ct', gates: [], mode: 'road' },
   { id: 'e:fr-cn', from: 'plt:fr', to: 'reg:cn', via: ['cp:suez', 'cp:malacca'], item: 'mammo', gates: ['cn_procurement'], mode: 'sea' },
   { id: 'e:cn-emea', from: 'plt:cn', to: 'reg:emea', via: ['cp:malacca', 'cp:suez'], item: 'imaging', gates: ['eu_ipi'], mode: 'sea' },
-  { id: 'e:cn-cnreg', from: 'plt:cn', to: 'reg:cn', via: [], item: 'imaging', gates: [], mode: 'sea' },
-  { id: 'e:in-apac', from: 'plt:in', to: 'reg:apac', via: [], item: 'ultrasound', gates: [], mode: 'sea' },
+  { id: 'e:cn-cnreg', from: 'plt:cn', to: 'reg:cn', via: [], item: 'imaging', gates: [], mode: 'road' },
+  { id: 'e:in-apac', from: 'plt:in', to: 'reg:apac', via: [], item: 'ultrasound', gates: [], mode: 'road' },
 ];
 
 export const GATE_LABEL: Record<GateId, string> = {

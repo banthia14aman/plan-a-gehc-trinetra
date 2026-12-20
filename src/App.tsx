@@ -4,7 +4,6 @@ import { CHARTER, EDGES, EVENTS, GATE_LABEL, NODES, type CharterArticle, type Ga
 import { arbitrate, criticize, generateOptions, plan, rescore } from './engine/rules';
 import { AI_AUDIT, SAMPLES, validate } from './engine/intake';
 import { chain, type AuditEntry } from './engine/audit';
-import { boxFromLonLat } from './lib/geo';
 
 const ym = (t: string) => t.slice(0, 7);
 const VERDICT_LABEL = { approved: 'APPROVED', conditional: 'CONDITIONAL', blocked: 'BLOCKED' } as const;
@@ -14,7 +13,7 @@ export default function App({ initialAudit = [] }: { initialAudit?: AuditEntry[]
   const [playing, setPlaying] = useState(false);
   const [charter, setCharter] = useState<CharterArticle[]>(CHARTER);
   const [sample, setSample] = useState(SAMPLES[0].id);
-  const [selected, setSelected] = useState<string | null>('plt:api');
+  const [selected, setSelected] = useState<string | null>(null);
   const [approved, setApproved] = useState(false);
   const [audit, setAudit] = useState<AuditEntry[]>(initialAudit);
 
@@ -48,7 +47,7 @@ export default function App({ initialAudit = [] }: { initialAudit?: AuditEntry[]
     ]).then(setAudit);
   }, [intake, world, options, objections, arb, approved, pl]);
 
-  const focus = current.gate === 'cn_export_ree' ? boxFromLonLat({ lonMin: -10, lonMax: 125, latMin: 5, latMax: 62 }, 0.08) : null;
+  const focus = null;
   const sel = NODES.find((n) => n.id === selected);
   const selItem = sel ? EDGES.find((e) => e.from === sel.id || e.to === sel.id)?.item ?? null : null;
   const setParam = (id: string, v: number) => setCharter((c) => c.map((a) => (a.id === id ? { ...a, param_value: v } : a)));

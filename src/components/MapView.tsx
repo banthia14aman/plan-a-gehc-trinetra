@@ -2,7 +2,8 @@
 // projection shared with the supply nodes — no tiles, no tokens, no network.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { EDGES, NODES, type EdgeStatus, type MedNode, type NodeStatus } from '../data/scenario';
-import { VIEW_H, VIEW_W, WORLD_BOX, greatCircleArc, landPath, project, type Box } from '../lib/geo';
+import { VIEW_H, VIEW_W, boxFromLonLat, greatCircleArc, landPath, project, routePath, type Box } from '../lib/geo';
+import { LANDING, seaRoute, type LL } from '../lib/searoutes';
 import worldGeo from '../assets/world-land.geo.json' with { type: 'json' };
 
 const LAND_D = landPath(worldGeo as never);
@@ -13,9 +14,15 @@ const EDGE_STYLE: Record<EdgeStatus, { stroke: string; width: number; dash?: str
 };
 const NODE_COLOR: Record<NodeStatus, string> = { ok: 'var(--green)', stressed: 'var(--amber)', critical: 'var(--red)' };
 
-function legPath(n: (id: string) => MedNode, ids: string[]): string {
-  const pts = ids.map((id) => n(id));
-  return pts.slice(1).map((b, i) => greatCircleArc([pts[i].lat, pts[i].lon], [b.lat, b.lon], 0.1)).join(' ');
+const seg = (a: LL, b: LL) => { const p = project(a[0], a[1]); const q = project(b[0], b[1]); return `M ${p.x} ${p.y} L ${q.x} ${q.y}`; };
+function edgeGeometry(n: (id: string) => MedNode, e: (typeof EDGES)[number]): { d: string; land: string } {
+  const A = n(e.from); const B = n(e.to);
+  if (e.mode === 'air') return { d: greatCircleArc([A.lat, A.lon], [B.lat, B.lon], 0.16), land: '' };
+  if (e.mode === 'road') return { d: '', land: seg([A.lat, A.lon], [B.lat, B.lon]) };
+  const la = LANDING[A.id]; const lb = LANDING[B.id];
+  const pts: LL[] = [la ?? [A.lat, A.lon], ...e.via.map((v) => [n(v).lat, n(v).lon] as LL), lb ?? [B.lat, B.lon]];
+  const land = [la ? seg([A.lat, A.lon], la) : '', lb ? seg(lb, [B.lat, B.lon]) : ''].join(' ');
+  return { d: routePath(seaRoute(pts)), land };
 }
 
 export default function MapView({ nodeStatus, edgeStatus, highlightItem, focus, onSelect, selected }: {
@@ -24,11 +31,12 @@ export default function MapView({ nodeStatus, edgeStatus, highlightItem, focus, 
 }) {
   const byId = useMemo(() => new Map(NODES.map((x) => [x.id, x])), []);
   const get = (id: string) => byId.get(id)!;
-  const routes = useMemo(() => EDGES.map((e) => ({ ...e, d: legPath(get, [e.from, ...e.via, e.to]) })), []); // eslint-disable-line react-hooks/exhaustive-deps
-  const [vb, setVb] = useState<Box>(WORLD_BOX);
+  const routes = useMemo(() => EDGES.map((e) => ({ ...e, ...edgeGeometry(get, e) })), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const HOME = boxFromLonLat({ lonMin: -108, lonMax: 146, latMin: -2, latMax: 66 }, 0.02);
+  const [vb, setVb] = useState<Box>(HOME);
   const raf = useRef(0);
   useEffect(() => {
-    const target = focus ?? WORLD_BOX; const from = vb; const t0 = performance.now();
+    const target = focus ?? HOME; const from = vb; const t0 = performance.now();
     const step = (now: number) => {
       const k = 1 - (1 - Math.min(1, (now - t0) / 650)) ** 3;
       setVb({ x: from.x + (target.x - from.x) * k, y: from.y + (target.y - from.y) * k, w: from.w + (target.w - from.w) * k, h: from.h + (target.h - from.h) * k });
@@ -50,13 +58,21 @@ export default function MapView({ nodeStatus, edgeStatus, highlightItem, focus, 
           const st = EDGE_STYLE[edgeStatus[r.id] ?? 'open'];
           const hi = highlightItem && r.item === highlightItem;
           const dim = highlightItem && !hi;
-          return <path key={r.id} d={r.d} fill="none" stroke={hi ? 'var(--ge-purple)' : st.stroke} strokeWidth={s(hi ? 3 : st.width)}
-            strokeDasharray={st.dash ? st.dash.split(' ').map((v) => s(+v)).join(' ') : undefined} opacity={dim ? 0.15 : st.opacity} strokeLinecap="round" />;
+          const col = hi ? 'var(--ge-purple)' : st.stroke;
+          const dash = st.dash ? st.dash.split(' ').map((v) => s(+v)).join(' ') : r.mode === 'air' ? `${s(1)} ${s(3)}` : undefined;
+          return (
+            <g key={r.id} opacity={dim ? 0.15 : st.opacity}>
+              {r.d && <path d={r.d} fill="none" stroke={col} strokeWidth={s(hi ? 3 : st.width)} strokeDasharray={dash} strokeLinecap="round"><title>{`${r.item} · ${r.mode}`}</title></path>}
+              {r.land && <path d={r.land} fill="none" stroke={col} strokeWidth={s(1.1)} strokeDasharray={`${s(2)} ${s(2.5)}`} />}
+            </g>
+          );
         })}
         {NODES.map((n) => {
           const p = project(n.lat, n.lon); const st = nodeStatus[n.id] ?? 'ok'; const col = NODE_COLOR[st];
           const sel = selected === n.id;
-          const left = n.lon > 95 || (n.type === 'region' && n.lon < -60);
+          const lp = n.lp ?? 'r';
+          const lx = lp === 'l' ? p.x - s(8) : lp === 'r' ? p.x + s(8) : p.x; const ly = lp === 't' ? p.y - s(9) : lp === 'b' ? p.y + s(15) : p.y + s(3.5);
+          const anchor = lp === 'l' ? 'end' : lp === 'r' ? 'start' : 'middle';
           return (
             <g key={n.id} onClick={() => onSelect(n.id)} style={{ cursor: 'pointer' }}>
               {n.type === 'plant' && <rect className={st === 'critical' ? 'crit' : undefined} x={p.x - s(5)} y={p.y - s(5)} width={s(10)} height={s(10)} rx={s(2)} fill={col} stroke="#fff" strokeWidth={s(1.4)} />}
@@ -64,7 +80,7 @@ export default function MapView({ nodeStatus, edgeStatus, highlightItem, focus, 
               {n.type === 'region' && <circle cx={p.x} cy={p.y} r={s(9)} fill="var(--ge-purple)" opacity={0.14} stroke="var(--ge-purple)" strokeWidth={s(1)} />}
               {n.type === 'chokepoint' && <rect x={p.x - s(3.5)} y={p.y - s(3.5)} width={s(7)} height={s(7)} fill="var(--teal)" transform={`rotate(45 ${p.x} ${p.y})`} />}
               {sel && <circle cx={p.x} cy={p.y} r={s(11)} fill="none" stroke="var(--ge-purple)" strokeWidth={s(2)} />}
-              <text x={left ? p.x - s(8) : p.x + s(8)} y={p.y + s(3.5)} textAnchor={left ? 'end' : 'start'} className="map-label"
+              <text x={lx} y={ly} textAnchor={anchor} className="map-label"
                 style={{ fontSize: s(n.type === 'region' ? 10.5 : 9.5), fontWeight: n.type === 'region' ? 700 : 500 }}
                 fill={n.type === 'chokepoint' ? 'var(--teal)' : n.type === 'region' ? 'var(--ge-purple)' : 'var(--ink-2)'}>{n.name}</text>
             </g>
@@ -72,13 +88,14 @@ export default function MapView({ nodeStatus, edgeStatus, highlightItem, focus, 
         })}
       </svg>
       <div className="map-hud">
-        <button onClick={() => zoom(0.7)}>+</button><button onClick={() => zoom(1.43)}>−</button><button onClick={() => setVb(focus ?? WORLD_BOX)}>Fit ⤢</button>
+        <button onClick={() => zoom(0.7)}>+</button><button onClick={() => zoom(1.43)}>−</button><button onClick={() => setVb(focus ?? HOME)}>Fit ⤢</button>
       </div>
       <div className="map-legend">
         <span><i className="sq" style={{ background: 'var(--green)' }} />GEHC plant (colour = stress)</span>
         <span><i className="dot" style={{ background: 'var(--ge-purple-2)' }} />tier-2 supplier</span>
         <span><i className="dot ring" />demand region</span>
         <span><i className="dia" />sea chokepoint</span>
+        <span><i className="ln solid" style={{ borderColor: 'var(--ge-purple-2)' }} />sea lane · ┄ overland · ⋯ air</span>
         <span><i className="ln" style={{ borderColor: 'var(--amber)' }} />rule risk <i className="ln" style={{ borderColor: 'var(--red)', marginLeft: 8 }} />blocked</span>
       </div>
     </div>
