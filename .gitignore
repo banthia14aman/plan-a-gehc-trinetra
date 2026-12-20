@@ -14,3 +14,4 @@ tsconfig.tsbuildinfo
 video-assets/*.png
 dist-ssr
 dist-static
+slides/out/
