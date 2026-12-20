@@ -72,9 +72,9 @@ button.primary { background: var(--ge-purple); color: #fff; border-color: var(--
 .note { font-size: 11px; color: var(--mute); margin: 6px 0 0; }
 
 .center { min-height: 0; }
-.mapcard { flex: 1; display: flex; flex-direction: column; min-height: 420px; padding-bottom: 8px; }
+.mapcard { display: flex; flex-direction: column; padding-bottom: 8px; }
 .selinfo { margin-left: auto; font-weight: 500; color: var(--ink-2); font-size: 11.5px; }
-.map-wrap { position: relative; flex: 1; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: var(--sea); }
+.map-wrap { position: relative; aspect-ratio: 1.75; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: var(--sea); }
 .map-svg { width: 100%; height: 100%; display: block; }
 .map-label { font-family: var(--font); paint-order: stroke; stroke: #fff; stroke-width: 2.5px; stroke-linejoin: round; }
 .map-hud { position: absolute; top: 8px; right: 8px; display: flex; gap: 4px; }

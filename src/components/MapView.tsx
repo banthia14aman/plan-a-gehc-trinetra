@@ -32,7 +32,7 @@ export default function MapView({ nodeStatus, edgeStatus, highlightItem, focus, 
   const byId = useMemo(() => new Map(NODES.map((x) => [x.id, x])), []);
   const get = (id: string) => byId.get(id)!;
   const routes = useMemo(() => EDGES.map((e) => ({ ...e, ...edgeGeometry(get, e) })), []); // eslint-disable-line react-hooks/exhaustive-deps
-  const HOME = boxFromLonLat({ lonMin: -108, lonMax: 146, latMin: -2, latMax: 66 }, 0.02);
+  const HOME = boxFromLonLat({ lonMin: -112, lonMax: 146, latMin: -12, latMax: 68 }, 0.01);
   const [vb, setVb] = useState<Box>(HOME);
   const raf = useRef(0);
   useEffect(() => {
@@ -81,7 +81,7 @@ export default function MapView({ nodeStatus, edgeStatus, highlightItem, focus, 
               {n.type === 'chokepoint' && <rect x={p.x - s(3.5)} y={p.y - s(3.5)} width={s(7)} height={s(7)} fill="var(--teal)" transform={`rotate(45 ${p.x} ${p.y})`} />}
               {sel && <circle cx={p.x} cy={p.y} r={s(11)} fill="none" stroke="var(--ge-purple)" strokeWidth={s(2)} />}
               <text x={lx} y={ly} textAnchor={anchor} className="map-label"
-                style={{ fontSize: s(n.type === 'region' ? 10.5 : 9.5), fontWeight: n.type === 'region' ? 700 : 500 }}
+                style={{ fontSize: s(n.type === 'region' ? 12.5 : 11), fontWeight: n.type === 'region' ? 700 : 500 }}
                 fill={n.type === 'chokepoint' ? 'var(--teal)' : n.type === 'region' ? 'var(--ge-purple)' : 'var(--ink-2)'}>{n.name}</text>
             </g>
           );
