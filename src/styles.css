@@ -121,3 +121,22 @@ button.primary { background: var(--ge-purple); color: #fff; border-color: var(--
 .disclaimer { text-align: center; font-size: 10.5px; color: var(--mute); }
 
 .map-legend .ln.solid { border-top-style: solid; }
+
+/* ---- one-screen layout: the page never scrolls; panels scroll inside ---- */
+html, body, #root { height: 100%; overflow: hidden; }
+.app { height: 100vh; min-height: 0; overflow: hidden; gap: 6px; padding: 8px 12px 4px; }
+.hdr { padding: 7px 14px; flex: none; } .flow, .timeline, .auditbar, .disclaimer { flex: none; }
+.step { padding: 5px 9px; } .timeline { padding: 7px 10px; }
+.grid { flex: 1; min-height: 0; }
+.col { min-height: 0; overflow: hidden; }
+.card { min-height: 0; }
+.feed { flex: 1 1 40%; max-height: none; overflow: auto; }
+.intake { flex: 1 1 60%; overflow: auto; }
+.mapcard { flex: 1; min-height: 0; }
+.map-wrap { aspect-ratio: auto; flex: 1; min-height: 0; }
+.row2 { flex: none; }
+.charter { flex: none; }
+.options { flex: 1 1 auto; overflow: auto; }
+.critic { flex: 0 1 34%; overflow: auto; }
+.auditbar { padding: 6px 12px; }
+.disclaimer { font-size: 10px; }
