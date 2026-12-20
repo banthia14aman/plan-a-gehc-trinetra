@@ -137,3 +137,6 @@ h1 { font-size: 42px; margin-top: 22px; }
 .kp { height: 86px; } .ph3 { height: 110px; } .ph3 .x { font-size: 12.5px; }
 
 .team .forge{font-weight:700;color:#5b2c8f;margin-right:2px}.team .sep{color:#c9b8e6;margin:0 10px}.team .clientlogo{height:34px;vertical-align:middle;margin-right:4px}
+.st .n { flex: none; min-width: 38px; max-width: 38px; display: block; }
+.team .clientlogo { height: 40px; border-radius: 10px; vertical-align: middle; margin-right: 2px; }
+.browser { width: 1100px; } .shot { width: 1100px; }

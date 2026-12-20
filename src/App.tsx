@@ -170,7 +170,7 @@ export default function App({ initialAudit = [] }: { initialAudit?: AuditEntry[]
 
       <footer className="card auditbar">
         <div className="chain">
-          <b>⑤ Audit trail</b>
+          <b>⑤ Human approval · audit trail</b>
           {audit.map((a) => <span key={a.seq} className={`blk ${a.actor}`} title={`${a.action} · prev ${a.prev.slice(0, 8)}`}><i>{a.action}</i>#{a.out.slice(0, 8)}</span>)}
         </div>
         <div className="approve">
