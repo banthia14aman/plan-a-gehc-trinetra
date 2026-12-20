@@ -57,6 +57,7 @@ export default function App({ initialAudit = [] }: { initialAudit?: AuditEntry[]
     <div className="app">
       <header className="hdr">
         <div className="brand"><div className="logo">◉</div><div><div className="wm">TRINETRA<span>·MED</span></div><div className="sub">GE HealthCare supply resilience · AI-assisted rules engine</div></div></div>
+        <div className="forge"><span>Prepared for</span><img src="./gehc-logo.png" alt="GE HealthCare" /></div>
         <div className="team">Team <b>Plan A</b> · Aman Banthia · Vidhi</div>
         <div className="kpis">
           <div className={`kpi k-${coverCls}`}><b>{world.gdCover} d</b><span>Gd contrast cover · floor {minCover} d</span></div>

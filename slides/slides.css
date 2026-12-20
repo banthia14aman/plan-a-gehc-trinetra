@@ -140,3 +140,5 @@ h1 { font-size: 42px; margin-top: 22px; }
 .st .n { flex: none; min-width: 38px; max-width: 38px; display: block; }
 .team .clientlogo { height: 40px; border-radius: 10px; vertical-align: middle; margin-right: 2px; }
 .browser { width: 1100px; } .shot { width: 1100px; }
+
+.team .clientlogo { height: 34px; border-radius: 0; margin-right: 2px; }
